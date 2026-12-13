@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "puddles",
+	"version": "${version}",
+	"name": "Puddles & Stuff",
+	"description": "Realistic rain puddles that reflect the world, ripple, slosh and dry up, plus drips, wet walls and snow and sand drifts. Client-side only.",
+	"authors": ["Teziiy"],
+	"license": "MIT",
+	"icon": "assets/puddles/icon.png",
+	"environment": "client",
+	"mixins": ["puddles.mixins.json"],
+	"entrypoints": {
+		"client": ["dev.puddles.client.PuddlesClient"],
+		"modmenu": ["dev.puddles.client.PuddlesModMenu"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

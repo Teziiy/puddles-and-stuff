@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "puddles-gallery",
+	"version": "1.0.0",
+	"name": "Puddles & Stuff gallery capture",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.puddles.gallery.GalleryCapture"]
+	},
+	"depends": {
+		"puddles": "*"
+	}
+}
