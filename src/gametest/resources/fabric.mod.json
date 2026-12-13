@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "puddles-gallery",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"name": "Puddles & Stuff gallery capture",
 	"environment": "client",
 	"entrypoints": {

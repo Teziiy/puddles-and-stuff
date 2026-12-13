@@ -91,7 +91,7 @@ public final class WaterRenderer {
 
 	/** Whether water should be queued here instead of drawn as ordinary particles. */
 	public static boolean active() {
-		return PuddlesConfig.reflections && (!failed);
+		return PuddlesConfig.reflections && !failed;
 	}
 
 	public static void beginFrame() {
@@ -151,7 +151,20 @@ public final class WaterRenderer {
 		extra[i] = spec | ((int) (impStrength * 15.0F) << 9) | ((i & 3) << 20); // corner, so the shader knows where the middle is
 	}
 
-	/** Called right after the world's translucent pass, before outlines. */
+	// The camera as the world was drawn with it, saved mid-frame: when a shader pack is on, the water is
+	// drawn after the level render has ended and the world's matrices are gone again.
+	private static org.joml.Matrix4f capturedModelView;
+	private static com.mojang.renderpearl.api.buffers.GpuBufferSlice capturedProjection;
+	private static com.mojang.renderpearl.api.buffers.GpuBufferSlice capturedFog;
+
+	/** Remember this frame's world camera (called while the world is being drawn). */
+	public static void captureCamera() {
+		capturedModelView = RenderSystem.getModelViewMatrixCopy();
+		capturedProjection = RenderSystem.getProjectionMatrixBuffer();
+		capturedFog = RenderSystem.getShaderFog();
+	}
+
+	/** Called right after the world's translucent pass (or after a shader pack's final pass). */
 	public static void render() {
 		if (failed || quads == 0) {
 			return;
@@ -163,6 +176,9 @@ public final class WaterRenderer {
 			LOGGER.error("Puddle reflection shader failed; falling back to simple puddles", t);
 		} finally {
 			quads = 0;
+			capturedModelView = null;
+			capturedProjection = null;
+			capturedFog = null;
 		}
 	}
 
@@ -286,12 +302,18 @@ public final class WaterRenderer {
 			buffer.endFrame();
 			return;
 		}
-		var transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
+		var transforms = RenderSystem.getDynamicUniforms().writeTransform(capturedModelView != null ? capturedModelView : RenderSystem.getModelViewMatrixCopy());
 		TextureHandle atlas = mc.getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES);
 		try (RenderPass pass = encoder.createRenderPass(
 			() -> "Puddle reflections", RenderPassLayouts.COLOR_DEPTH, main.getColorTextureView(), Optional.empty(), main.getDepthTextureView(), OptionalDouble.empty()
 		)) {
 			RenderSystem.bindDefaultUniforms(pass);
+			if (capturedProjection != null) {
+				pass.setUniform("Projection", capturedProjection);
+			}
+			if (capturedFog != null) {
+				pass.setUniform("Fog", capturedFog);
+			}
 			pass.setUniform("DynamicTransforms", transforms);
 			for (RenderPipeline p : new RenderPipeline[] {PIPELINE}) {
 				pass.setPipeline(RenderSystem.getCompiledPipeline(p, pass.activeSubpass()));

@@ -77,7 +77,7 @@ public final class WetSurfaceEffects {
 	}
 
 	/** No solid roof above this block (leaves don't count: rain gets through a canopy). */
-	private static boolean openAbove(ClientLevel level, BlockPos pos) {
+	public static boolean openAbove(ClientLevel level, BlockPos pos) {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY() + 1;
 	}
 
@@ -180,9 +180,9 @@ public final class WetSurfaceEffects {
 			if (!isOpen(level, front)) {
 				continue;
 			}
-			// Trunks: water runs down the bark under the canopy ("stemflow").
-			// Other blocks: wet if rain falls in front of the face, or the top is rained on and runs down.
-			boolean wetFace = openAbove(level, front) || (!trunk && !leaves && level.canSeeSky(pos.above()));
+			// Only faces out in the weather: rain (or canopy drip) must reach the air in front of the
+			// face. Inside a building the room has a roof over it, so interior walls stay dry.
+			boolean wetFace = openAbove(level, front);
 			if (!wetFace || !Wetness.rainyBiome(level, pos)) {
 				continue;
 			}

@@ -116,7 +116,10 @@ public final class TrunkFlow {
 				}
 				BlockPos front = pos.relative(d);
 				BlockState fs = level.getBlockState(front);
-				boolean open = fs.getCollisionShape(level, front).isEmpty() && fs.getFluidState().isEmpty();
+				// Open air in front, with nothing but leaves (or sky) over it: log pillars inside
+				// houses and barns face a room with a roof, so no water runs there.
+				boolean open = fs.getCollisionShape(level, front).isEmpty() && fs.getFluidState().isEmpty()
+					&& WetSurfaceEffects.openAbove(level, front);
 				if (open) {
 					if (top == null) {
 						top = pos.immutable();
