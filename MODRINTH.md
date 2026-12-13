@@ -42,6 +42,7 @@ Effects only exist near you (the range is adjustable), puddles are only checked 
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/header_settings.png" alt="Settings"></p>
 
 Open with `/puddle settings`, or through **Mod Menu** if you have it installed. Every effect can be switched off or tuned with a slider:
+
 - **Puddles:** amount, size, depth and range
 - **Weather:** how long it takes to soak and to dry
 - **Water:** reflections and their strength, surface ripples, rain ripples, footstep waves, shimmer, night light streaks and splash marks

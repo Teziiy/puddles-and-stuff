@@ -2,6 +2,7 @@
 
 <p align="center">
 <a href="https://modrinth.com/user/Teziiy"><img src="https://img.shields.io/badge/Modrinth-Teziiy-1bd96a?style=for-the-badge&logo=modrinth&logoColor=white&labelColor=3a3a3a" alt="Modrinth Teziiy"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/puddles-stuff"><img src="https://img.shields.io/badge/CurseForge-Download-f16436?style=for-the-badge&logo=curseforge&logoColor=white&labelColor=3a3a3a" alt="CurseForge Download"></a>
 <a href="https://github.com/Teziiy/puddles-and-stuff/issues"><img src="https://img.shields.io/badge/Issues-Report%20a%20bug-e5534b?style=for-the-badge&logo=github&logoColor=white&labelColor=3a3a3a" alt="Issues Report a bug"></a>
 </p>
 
