@@ -6,6 +6,8 @@ md = open(os.path.join(ROOT, "MODRINTH.md"), encoding="utf-8").read()
 md = re.sub(r'<a href="https://modrinth\.com[^\n]*\n', "", md)
 md += ("\n---\n\n*Made with AI assistance: the code, icon, banner, puddle shapes and description were generated with Claude, "
        "an AI coding assistant. The ideas, design and in-game testing are by Teziiy. The mod doesn't use AI while it runs.*\n")
+# A heading wrapped in a centred <div> (for Modrinth) becomes a centred heading here.
+md = re.sub(r'<div align="center">\s*\n# (.+?)\n\s*</div>', r'<h1 style="text-align: center;">\1</h1>', md)
 html = markdown.markdown(md, extensions=["tables"])
 html = html.replace('<p align="center">', '<p style="text-align: center;">')
 html = re.sub(r'<p><img alt="Puddles &amp; Stuff" src="([^"]+)" /></p>',
