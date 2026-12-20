@@ -8,6 +8,10 @@ base {
 
 repositories {
 	maven { url = "https://maven.terraformersmc.com/releases" }
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
 }
 
 dependencies {
@@ -17,7 +21,28 @@ dependencies {
 	// Optional: Mod Menu's config button. Not required at runtime.
 	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+	// Gallery capture with a shader pack: ./gradlew runClientGameTest -PshaderPack=<path to pack .zip>
+	if (project.hasProperty("shaderPack")) {
+		localRuntime "maven.modrinth:sodium:${project.sodium_version}"
+		localRuntime "maven.modrinth:iris:${project.iris_version}"
+	}
 }
+
+// Put the shader pack and an Iris config (shaders on) into the fresh game test run folder.
+def installShaderPack = tasks.register("installGameTestShaderPack") {
+	onlyIf { project.hasProperty("shaderPack") }
+	dependsOn "deleteGameTestRunDir"
+	doLast {
+		def pack = file(project.findProperty("shaderPack"))
+		def runDir = file("build/run/clientGameTest")
+		copy { from pack; into new File(runDir, "shaderpacks") }
+		def cfg = new File(runDir, "config/iris.properties")
+		cfg.parentFile.mkdirs()
+		cfg.text = "enableShaders=true\nshaderPack=${pack.name}\ndisableUpdateMessage=true\nmaxShadowRenderDistance=16\n"
+	}
+}
+tasks.matching { it.name == "runClientGameTest" }.configureEach { dependsOn installShaderPack }
+tasks.matching { it.name == "acceptGameTestEula" }.configureEach { mustRunAfter installShaderPack }
 
 fabricApi {
 	// Automated in-game capture of the gallery screenshots and GIF frames (./gradlew runClientGameTest).

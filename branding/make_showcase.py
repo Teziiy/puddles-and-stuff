@@ -15,7 +15,8 @@ BG = (26, 27, 31)  # Modrinth's dark card colour, so rounded corners blend in
 
 
 def shot(name):
-    return Image.open(os.path.join(ROOT, "gallery", name)).convert("RGB")
+    fx = os.path.join(HERE, "fx", name)
+    return Image.open(fx if os.path.exists(fx) else os.path.join(ROOT, "gallery", name)).convert("RGB")
 
 
 def crop_to(img, w, h, fx=0.5, fy=0.5):
@@ -79,27 +80,22 @@ WHITE = (255, 255, 255)
 
 def features():
     return grid([
-        (shot("01_noon_puddle.png"), "REFLECTIONS", BLUE),
-        (shot("03_rain_puddle.png"), "RAIN RIPPLES", WHITE),
-        (shot("05_village_after_rain.png"), "WET VILLAGES", BLUE),
-        (shot("07_puddles_in_village.png"), "EVERY SHAPE", WHITE),
+        (shot("cine_golden_low1.jpg"), "REFLECTIONS", SUN),
+        (shot("cine_night_lanterns_low0.jpg"), "NIGHT LIGHTS", DAWN),
+        (shot("cine_dusk_rain_low0.jpg"), "RAINY DUSK", BLUE),
+        (shot("cine_noon_low1.jpg"), "EVERY SHAPE", WHITE),
     ], 2, 720, 405, 20, "cards_features.png")
 
 
 def day_night():
     return grid([
-        (shot("08_morning_puddle.png"), "MORNING", DAWN),
-        (shot("01_noon_puddle.png"), "NOON", BLUE),
-        (shot("02_sunset_puddle.png"), "SUNSET", SUN),
-        (shot("04_night_puddle.png"), "NIGHT", MOON),
+        (shot("cine_morning_low0.jpg"), "MORNING", DAWN),
+        (shot("cine_noon_low0.jpg"), "NOON", BLUE),
+        (shot("cine_golden_low0.jpg"), "SUNSET", SUN),
+        (shot("cine_night_lanterns_low0.jpg"), "NIGHT", MOON),
     ], 4, 360, 480, 14, "cards_day_night.png")
 
 
 if __name__ == "__main__":
     print(features())
     print(day_night())
-    for text, name in [("REFLECTIONS", "reflections"), ("SPLASH", "splash"),
-                       ("A WET WORLD", "wet_world"), ("SNOW & SAND", "snow_sand"),
-                       ("DAY & NIGHT", "day_night"), ("AT A GLANCE", "glance"),
-                       ("SHADERS", "shaders")]:
-        print(mb.header(text, name))

@@ -68,6 +68,11 @@ public final class GalleryCapture implements FabricClientGameTest {
 				PuddlesConfig.puddleSize = 1.5;
 			});
 
+			if ("cinematic".equals(System.getenv("PUDDLES_GALLERY_MODE"))) {
+				cinematic(context);
+				return;
+			}
+
 			// ---- A real plains village, soaked by rain
 			int[] v = server.computeOnServer(GalleryCapture::findVillage);
 			int x = v[0], z = v[2];
@@ -187,6 +192,148 @@ public final class GalleryCapture implements FabricClientGameTest {
 			context.waitTicks(10);
 			ctx.takeScreenshot(TestScreenshotOptions.of("settings").withDestinationDir(out).disableCounterPrefix());
 			context.setScreen(() -> null);
+		}
+	}
+
+	/**
+	 * Store-page art meant to be run with a shader pack: low, close camera angles that are mostly reflection,
+	 * golden hour, lantern-lit night, moody rain, a slow orbit around a big puddle, and the jump.
+	 */
+	private void cinematic(ClientGameTestContext context) {
+		int[] v = server.computeOnServer(GalleryCapture::findVillage);
+		int x = v[0], z = v[2];
+		log("Village at " + x + " " + v[1] + " " + z);
+		look(x, v[1] + 8, z, x + 5, v[1], z + 5);
+		context.waitTicks(200); // shader compile + chunks
+		server.runCommand("weather rain");
+		server.runCommand("time set 1000");
+		context.waitTicks(700);
+
+		List<double[]> spots = new ArrayList<>();
+		for (int[] off : new int[][] {{0, 0}, {20, 0}, {-20, 0}, {0, 20}, {0, -20}, {20, 20}, {-20, -20}, {20, -20}, {-20, 20}}) {
+			int ox = x + off[0], oz = z + off[1];
+			look(ox, v[1] + 8, oz, ox + 3, v[1], oz + 3);
+			context.waitTicks(60);
+			List<double[]> found = context.computeOnClient(mc -> PuddleManager.biggestPuddles(ox, oz, 22, Wetness.Surface.WATER, 6));
+			for (double[] p : found) {
+				boolean dup = spots.stream().anyMatch(q -> Math.abs(q[0] - p[0]) < 3 && Math.abs(q[2] - p[2]) < 3);
+				double[] cam = dup ? null : cameraFor(p);
+				if (cam != null) {
+					spots.add(new double[] {p[0], p[1], p[2], p[3], cam[0], cam[1], cam[2]});
+				}
+			}
+		}
+		spots.sort((a, b) -> Double.compare(b[3], a[3]));
+		if (spots.isEmpty()) {
+			log("No puddles found");
+			return;
+		}
+		while (spots.size() > 2) {
+			spots.remove(spots.size() - 1);
+		}
+		for (double[] q : spots) {
+			cmd("fill %d %d %d %d %d %d minecraft:air replace minecraft:short_grass", (int) q[0] - 7, (int) q[1] - 1, (int) q[2] - 7, (int) q[0] + 7, (int) q[1] + 2, (int) q[2] + 7);
+			cmd("fill %d %d %d %d %d %d minecraft:air replace minecraft:tall_grass", (int) q[0] - 7, (int) q[1] - 1, (int) q[2] - 7, (int) q[0] + 7, (int) q[1] + 2, (int) q[2] + 7);
+			log("Puddle " + q[0] + " " + q[1] + " " + q[2] + " size " + q[3]);
+		}
+		for (int i = 1; i < spots.size(); i++) {
+			double[] s = spots.get(i);
+			// Flowers right in front of the low camera hide the water.
+			cmd("fill %d %d %d %d %d %d minecraft:air replace #minecraft:small_flowers", (int) s[0] - 7, (int) s[1] - 1, (int) s[2] - 7, (int) s[0] + 7, (int) s[1] + 2, (int) s[2] + 7);
+		}
+		double[] q = spots.get(0);
+		// Lanterns on posts on the far side of the big puddle, so they shine in the water at night.
+		double dx = q[0] - q[4], dz = q[2] - q[6];
+		double len = Math.sqrt(dx * dx + dz * dz);
+		double ux = dx / len, uz = dz / len;
+		double reach = 0.9 + q[3] * 0.75;
+		for (double side : new double[] {-0.9, 0.0, 0.9}) {
+			int lx = (int) Math.floor(q[0] + ux * reach - uz * side * reach);
+			int lz = (int) Math.floor(q[2] + uz * reach + ux * side * reach);
+			int ly = ground(lx + 0.5, lz + 0.5);
+			cmd("setblock %d %d %d minecraft:oak_fence", lx, ly, lz);
+			cmd("setblock %d %d %d minecraft:lantern", lx, ly + 1, lz);
+		}
+
+		String[][] looks = {{"golden", "12300", "clear"}, {"dusk_rain", "12800", "rain"}, {"night_lanterns", "18000", "clear"},
+				{"night_rain", "18000", "rain"}, {"morning", "500", "clear"}, {"noon", "6000", "clear"}};
+		for (String[] l : looks) {
+			weather(context, l[2]);
+			server.runCommand("time set " + l[1]);
+			for (int i = 0; i < spots.size(); i++) {
+				double[] s = spots.get(i);
+				// Low and close: most of the frame is reflection.
+				double cx = s[0] - (s[0] - s[4]) * 0.75, cz = s[2] - (s[2] - s[6]) * 0.75;
+				look(cx, s[1] + 0.75 + s[3] * 0.12, cz, s[0] + (s[0] - s[4]) * 0.6, s[1] + 0.2, s[2] + (s[2] - s[6]) * 0.6);
+				context.waitTicks(60);
+				shot("cine_" + l[0] + "_low" + i);
+				look(s[4], s[5], s[6], s[0], s[1], s[2]);
+				context.waitTicks(30);
+				shot("cine_" + l[0] + "_mid" + i);
+			}
+		}
+
+		// Slow orbit around the big puddle at golden hour (GIF frames).
+		weather(context, "clear");
+		server.runCommand("time set 12300");
+		double r = 2.6 + q[3] * 0.8;
+		double start = Math.atan2(q[6] - q[2], q[4] - q[0]);
+		Path orbit = out.resolve("orbit");
+		try {
+			Files.createDirectories(orbit);
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+		for (int i = 0; i < 72; i++) {
+			double a = start + Math.toRadians(-28 + i * 70.0 / 71);
+			double cx = q[0] + Math.cos(a) * r, cz = q[2] + Math.sin(a) * r;
+			look(cx, q[1] + 1.4, cz, q[0], q[1], q[2]);
+			context.waitTicks(1);
+			ctx.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%04d", i)).withDestinationDir(orbit).disableCounterPrefix());
+		}
+
+		// Rain rippling the puddle, low angle at dusk (GIF frames).
+		weather(context, "rain");
+		server.runCommand("time set 12800");
+		double cx = q[0] - dx * 0.7, cz = q[2] - dz * 0.7;
+		look(cx, q[1] + 0.9, cz, q[0] + ux, q[1] + 0.1, q[2] + uz);
+		context.waitTicks(40);
+		frames("cine_rain", 0, 60, 2);
+
+		// Jumping in the middle of it at golden hour, third person (GIF frames).
+		server.runCommand("weather clear");
+		context.waitFor(mc -> mc.level != null && mc.level.getRainLevel(1f) < 0.05f, 1200);
+		server.runCommand("time set 12000");
+		server.runCommand("gamemode creative @a");
+		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+		server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.3f %.2f %.1f 30", q[0], q[1] + 0.05, q[2], yaw));
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(100); // let the water settle
+		frames("cine_jump_before", 0, 10, 2);
+		context.getInput().pressKey(o -> o.keyJump);
+		frames("cine_jump", 0, 18, 2);
+		context.getInput().pressKey(o -> o.keyJump);
+		frames("cine_jump_land", 0, 70, 2);
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		server.runCommand("gamemode spectator @a");
+
+		// Wide village shots.
+		int[] overview = overviewSpot(x, z);
+		for (String[] l : new String[][] {{"golden", "12300", "clear"}, {"storm", "13000", "rain"}, {"night", "18000", "clear"}}) {
+			weather(context, l[2]);
+			server.runCommand("time set " + l[1]);
+			look(overview[0], overview[1], overview[2], x, v[1] - 1, z);
+			context.waitTicks(60);
+			shot("cine_village_" + l[0]);
+		}
+	}
+
+	private void weather(ClientGameTestContext context, String w) {
+		server.runCommand("weather " + w);
+		if (w.equals("clear")) {
+			context.waitFor(mc -> mc.level != null && mc.level.getRainLevel(1f) < 0.05f, 1200);
+		} else {
+			context.waitFor(mc -> mc.level != null && mc.level.getRainLevel(1f) > 0.9f, 1200);
 		}
 	}
 
