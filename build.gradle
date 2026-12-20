@@ -34,6 +34,7 @@ def installShaderPack = tasks.register("installGameTestShaderPack") {
 	dependsOn "deleteGameTestRunDir"
 	doLast {
 		def pack = file(project.findProperty("shaderPack"))
+		if (!pack.isFile()) throw new GradleException("Shader pack not found: ${pack}")
 		def runDir = file("build/run/clientGameTest")
 		copy { from pack; into new File(runDir, "shaderpacks") }
 		def cfg = new File(runDir, "config/iris.properties")

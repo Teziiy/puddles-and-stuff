@@ -1,4 +1,4 @@
-![Puddles & Stuff](https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/banner.gif)
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/logo.webp" alt="Puddles & Stuff" width="100%"></p>
 
 <p align="center">
 <a href="https://modrinth.com/user/Teziiy"><img src="https://img.shields.io/badge/Modrinth-Teziiy-1bd96a?style=for-the-badge&logo=modrinth&logoColor=white&labelColor=3a3a3a" alt="Modrinth Teziiy"></a>
@@ -6,71 +6,89 @@
 <a href="https://github.com/Teziiy/puddles-and-stuff/issues"><img src="https://img.shields.io/badge/Issues-Report%20a%20bug-e5534b?style=for-the-badge&logo=github&logoColor=white&labelColor=3a3a3a" alt="Issues Report a bug"></a>
 </p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/orbit.gif" alt="Circling a big puddle at sunset" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_feet.webp" alt="Close-up of feet splashing through a puddle at sunset" width="100%"></p>
 
-<p align="center"><b>Rain finally leaves something behind.</b></p>
+<h2 align="center">Every storm leaves its mark.</h2>
 
-In vanilla Minecraft the rain stops and the world is bone dry a second later. With Puddles & Stuff, a storm actually changes the place. Puddles gather in the dips of the ground and slowly grow, water drips off roofs and leaves, walls go dark and glossy, and when the sun comes back out everything dries up again, little by little.
+<p align="center"><i>Vanilla rain falls, stops, and the world is bone dry a second later.<br>Here, it soaks in.</i></p>
 
-And the puddles aren't flat blue stickers. They mirror the world around them, ripple when it rains, and slosh about when you jump in them.
+Puddles gather in the dips of the ground and spread as the storm goes on. Raindrops ring their surface. Water beads on bark and trickles down the trunk. Walls darken, a wet line creeps along their base, and every step you take sends waves rolling across real-time reflections. Then the sun comes out, and it all dries off, slowly, one patch at a time.
 
-**Client-side only.** Drop it in and join any server, vanilla included. **Works with Iris shader packs.**
+> 💧 **Client-side.** Join any server, vanilla included &nbsp;·&nbsp; ✨ **Works with Iris shaders** &nbsp;·&nbsp; ⚡ **Light on FPS**
 
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_glance.gif" alt="At a glance"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_step.gif" alt="Step in it"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/cards_features.png" alt="Reflections, rain ripples, wet villages and every shape of puddle" width="100%"></p>
+**Go on. Jump in.** Every footstep throws rings across the water. Sprint through and the waves roll right out over the edges. Land a jump in the middle and the whole puddle sloshes, splashes from every step overlapping and mixing as they spread. Whatever you kick out leaves dark, damp prints on the ground that fade as they dry.
 
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_reflections.gif" alt="Reflections"></p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_run.webp" alt="Sprinting through a puddle" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_jump.webp" alt="Jumping into a puddle" width="49%">
+</p>
 
-Every puddle is a little mirror. Trees, houses, flowers, mobs, the sky and you, all reflected in real time and gently wobbling as the surface moves. Look at one from low down and it turns almost glassy; look straight down and you see the ground underneath.
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_pool.gif" alt="Watch it pool"></p>
 
-The reflections follow the time of day. Bright blue at noon, warm orange at sunset, and at night the water goes black and glossy while torches and lanterns stretch into long shimmering streaks, like a wet street after dark.
+**Puddles aren't painted on. They grow.** When the rain starts, the first damp patches show up in the low spots, then fill out into proper pools, sized and shaped by the ground they sit on. Tiny splashes, long thin channels, pools several blocks across: dozens of natural shapes, and no two alike. They stop neatly at walls and steps, and reshape themselves when you dig or build nearby.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_forming.webp" alt="Time-lapse of puddles forming in the rain" width="100%"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_wipe.webp" alt="The same spot dry and soaked" width="100%"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_rain.gif" alt="Rain on water"></p>
+
+**Every puddle is a little mirror.** Trees, houses, mobs, the sky and you, all reflected in real time. Get down low and it turns to glass. While it pours, every single drop lands with its own ring, and the reflection shivers under them.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_rain.webp" alt="Raindrops rippling a puddle at dusk" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_rain_night.webp" alt="Rain on a puddle at night" width="49%">
+</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_drip.gif" alt="Drip drip drip"></p>
+
+**The whole world gets wet, not just the ground.** Rain caught in a tree's canopy finds its way to the trunk and runs down the bark in little stop-and-go trickles, leaving darker trails behind. Leaves keep dripping long after the storm has passed. Water drips off roof edges and overhangs, and small puddles form right under the drip lines. Indoors, it stays dry.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_bark.webp" alt="Water running down tree bark" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_canopy.webp" alt="A canopy dripping in the rain" width="49%">
+</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_edges.gif" alt="Soaked edges"></p>
+
+**Rain finds the corners.** Water runs down walls in thin streaks and pools in a slim, shining line along the foot of walls, steps and trunks, picking up reflections of everything above it.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_wall.webp" alt="Rain streaking down a stone wall" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_edge.webp" alt="A wet line of water along the foot of a wall" width="49%">
+</p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_dark.gif" alt="After dark"></p>
+
+**The best part comes at night.** The water turns black and glossy, and every torch and lantern stretches into a long, shimmering streak, like a city street after the rain. The reflections follow the time of day: bright blue at noon, gold at sunset, ink after dark.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_night.jpg" alt="Lanterns reflected in a puddle at night" width="100%"></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/cards_day_night.png" alt="The same puddle in the morning, at noon, at sunset and at night" width="100%"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_splash.gif" alt="Splash"></p>
-
-Go on, jump in. Every footstep sends rings rolling across the water, a running jump throws waves right out over the edges, and splashes from several steps overlap and mix. The water you kicked out leaves dark damp marks on the shore that slowly dry off.
-
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/jump.gif" alt="Jumping in a big puddle" width="100%"></p>
-
-While it's raining, every drop lands with its own little ring, and you can watch the puddle fill up as the storm goes on.
-
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/rain.gif" alt="Raindrops rippling a puddle at dusk" width="100%"></p>
-
-<p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_wet_world.gif" alt="A wet world"></p>
-
-It isn't only puddles. Water pools in a thin line along the foot of walls, steps and tree trunks. Drips fall from roof edges, overhangs and leaves, and small puddles form right under the drip lines. Droplets cling to walls and run down tree bark in little stop-and-go trickles, leaving wet trails behind them. Inside your house it stays dry.
-
-No two puddles look alike either. There are dozens of natural, irregular shapes, from tiny splashes to pools several blocks across, and the deep ones dip into a smooth bowl. They only sit on flat ground, stop neatly at walls and steps, and reshape themselves when you break or place blocks nearby.
-
-<p align="center">
-<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/cine_village_golden.jpg" alt="A soaked village at golden hour" width="49%">
-<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/cine_village_storm.jpg" alt="The village in an evening storm" width="49%">
-</p>
-
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_snow_sand.gif" alt="Snow and sand"></p>
 
-Snowy biomes get the same treatment with snow: patches gather on the ground and some build up into soft 3D mounds you can wade through and leave tracks in. Snow sifts down off the trees and drifts up against walls. In deserts and badlands it's blown sand instead, trickling off ledges and piling up in little dunes.
+**Cold biomes get snow, hot ones get sand.** In snowy places, patches gather on the ground and build into soft 3D mounds you can wade through and leave tracks in, while snow sifts down from the trees and drifts against walls. In deserts and badlands it's blown sand instead, trickling off ledges and piling up in little dunes.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_shaders.gif" alt="Shaders"></p>
 
-Using an **Iris** shader pack? The puddles still reflect, ripple and splash. The water is drawn on top of the pack's finished image, so it mirrors exactly what your shaders render, lighting and all. Without shaders it works just the same. (The pictures on this page were taken with Complementary Reimagined.)
+**Running an Iris shader pack? Everything still works.** The puddles still reflect, ripple and splash, drawn on top of the pack's finished image so they mirror exactly what your shaders render, lighting and all. Without shaders it works just the same.
 
-<p align="center">
-<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/cine_night_lanterns_mid0.jpg" alt="Lanterns shining in a puddle at night" width="49%">
-<img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/cine_golden_mid1.jpg" alt="A tree reflected in a puddle at sunset" width="49%">
-</p>
+<sub>Every clip on this page was recorded in-game with Complementary Reimagined. The drip close-ups use the Drip amount slider at its 300% maximum.</sub>
 
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_settings.gif" alt="Settings"></p>
 
-Open the settings with `/puddle settings`, or through **Mod Menu** if you have it. Every effect can be switched off or tuned with a slider:
+Open the settings with `/puddle settings`, or through **Mod Menu**. Every effect has its own switch or slider:
 
-- **Puddles:** amount, size, depth and range
-- **Weather:** how long it takes to soak and to dry
-- **Water:** reflection strength, surface ripples, rain ripples, footstep waves, shimmer, night light streaks and splash marks
-- **Snow & sand:** 3D mounds, how many and how tall
-- **Drips:** drips, water running down walls, and how much
+| | |
+|---|---|
+| 💧 **Puddles** | amount, size, depth and range |
+| 🌦️ **Weather** | how long it takes to soak, and to dry |
+| 🪞 **Water** | reflection strength, surface ripples, rain ripples, footstep waves, shimmer, night light streaks, splash marks |
+| ❄️ **Snow & sand** | 3D mounds, how many and how tall |
+| 🌿 **Drips** | drips, water running down walls and bark, and how much |
 
 Effects only exist near you, puddles are checked a little at a time, and nothing runs at all while the world is dry, so it stays light on your FPS.
 

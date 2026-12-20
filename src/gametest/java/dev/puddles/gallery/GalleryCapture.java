@@ -68,6 +68,10 @@ public final class GalleryCapture implements FabricClientGameTest {
 				PuddlesConfig.puddleSize = 1.5;
 			});
 
+			if ("showcase".equals(System.getenv("PUDDLES_GALLERY_MODE"))) {
+				new ShowcaseCapture(context, server, out).run();
+				return;
+			}
 			if ("cinematic".equals(System.getenv("PUDDLES_GALLERY_MODE"))) {
 				cinematic(context);
 				return;
@@ -412,7 +416,7 @@ public final class GalleryCapture implements FabricClientGameTest {
 	}
 
 	/** Of the villages near a few starting points, the one on the flattest ground (puddles like flat ground). */
-	private static int[] findVillage(MinecraftServer server) {
+	static int[] findVillage(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		BlockPos best = BlockPos.ZERO;
 		double bestScore = Double.MAX_VALUE;

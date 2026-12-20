@@ -5,9 +5,14 @@
 	"name": "Puddles & Stuff gallery capture",
 	"environment": "client",
 	"entrypoints": {
-		"fabric-client-gametest": ["dev.puddles.gallery.GalleryCapture"]
+		"fabric-client-gametest": [
+			"dev.puddles.gallery.GalleryCapture"
+		]
 	},
 	"depends": {
 		"puddles": "*"
-	}
+	},
+	"mixins": [
+		"puddles-gallery.mixins.json"
+	]
 }
