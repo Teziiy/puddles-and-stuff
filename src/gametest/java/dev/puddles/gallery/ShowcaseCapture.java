@@ -60,6 +60,7 @@ final class ShowcaseCapture {
 
 		// PUDDLES_SHOWCASE_ONLY=jump re-shoots just the jump.
 		boolean onlyJump = "jump".equals(System.getenv("PUDDLES_SHOWCASE_ONLY"));
+		boolean onlyWalls = "walls".equals(System.getenv("PUDDLES_SHOWCASE_ONLY"));
 		int cx = 0, g = 0, cz = 0;
 		if (!onlyJump) {
 		int[] c = server.computeOnServer(s -> flatSpot(s.overworld(), vx, vz, (int) q[0], (int) q[2]));
@@ -77,6 +78,7 @@ final class ShowcaseCapture {
 		int[] trunk = {cx + 4, g, cz - 4, g + 6};
 		log("Trunk at " + trunk[0] + " " + trunk[1] + " " + trunk[2] + " top " + trunk[3]);
 
+		if (!onlyWalls) {
 		// Bark: water running down the trunk, a tight lens.
 		fov(30);
 		double bx = trunk[0] + 0.5, bz = trunk[2] + 0.5;
@@ -88,6 +90,8 @@ final class ShowcaseCapture {
 		ctx.waitTicks(20);
 		frames("bark_wide", 70, 1);
 
+		}
+
 		// Wall face: streaks and trickles running down, wet strip at the base.
 		fov(45);
 		cam(cx + 0.5, g + 1.2, cz + 7.8, cx - 2.5, g + 1.4, cz + 3.5);
@@ -98,6 +102,13 @@ final class ShowcaseCapture {
 		cam(cx + 2.4, g + 0.32, cz + 4.4, cx - 5, g + 0.05, cz + 3.6);
 		ctx.waitTicks(20);
 		frames("edge", 60, 1);
+		if (onlyWalls) {
+			fov(45);
+			cam(cx + 0.5, g + 1.2, cz + 7.8, cx - 2.5, g + 1.4, cz + 3.5);
+			shot("wall_wet");
+			CineCam.active = false;
+			return;
+		}
 		// Looking up at the top edge: drops running over the lip and falling.
 		fov(50);
 		cam(cx - 0.6, g + 0.35, cz + 6.6, cx - 2.6, g + 2.6, cz + 4.4);
@@ -235,9 +246,8 @@ final class ShowcaseCapture {
 		// A garden wall out in the open, rained on from both sides.
 		cmd("fill %d %d %d %d %d %d minecraft:mossy_cobblestone", cx - 5, g, cz + 3, cx + 1, g, cz + 3);
 		cmd("fill %d %d %d %d %d %d minecraft:stone_bricks", cx - 5, g + 1, cz + 3, cx + 1, g + 2, cz + 3);
-		// A cornice along the top, sticking out over the front: an eave for water to drip off.
-		cmd("fill %d %d %d %d %d %d minecraft:stone_bricks", cx - 5, g + 3, cz + 3, cx + 1, g + 3, cz + 4);
-		cmd("setblock %d %d %d minecraft:lantern[hanging=true]", cx - 5, g + 2, cz + 4);
+		// Open to the sky, so rain streaks the face and pools along the foot on both sides.
+		cmd("setblock %d %d %d minecraft:lantern", cx - 5, g + 3, cz + 3);
 		// A tree.
 		int tx = cx + 4, tz = cz - 4;
 		cmd("fill %d %d %d %d %d %d minecraft:oak_leaves[persistent=true]", tx - 2, g + 5, tz - 2, tx + 2, g + 6, tz + 2);

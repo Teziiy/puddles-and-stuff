@@ -47,11 +47,13 @@ def card(img, label, w, h, colour):
         t = max(0.0, (y - h * 0.45) / (h * 0.55))
         fd.line([(0, y), (w, y)], int(215 * t ** 1.4))
     tile.alpha_composite(Image.merge("RGBA", (*[Image.new("L", (w, h), 8)] * 3, fade)))
-    word = mb.render_word(label, 5, [colour] * len(label), outline_px=3, depth_px=3)
-    if word.width > w - 24:
-        k = (w - 24) / word.width
-        word = word.resize((int(word.width * k), int(word.height * k)), Image.NEAREST)
-    tile.alpha_composite(word, ((w - word.width) // 2, h - word.height - 18))
+    import style
+    f = style.font(style.TITLE_FONT, 46)
+    while f.getlength(label) > w - 40:
+        f = style.font(style.TITLE_FONT, f.size - 2)
+    d0 = ImageDraw.Draw(tile)
+    d0.text((w // 2 + 3, h - 26 + 4), label, font=f, fill=(0, 0, 0, 160), anchor="ms", stroke_width=5, stroke_fill=(0, 0, 0, 160))
+    d0.text((w // 2, h - 26), label, font=f, fill=colour + (255,), anchor="ms", stroke_width=5, stroke_fill=style.OUTLINE + (255,))
     # thin bright frame
     d = ImageDraw.Draw(tile)
     d.rounded_rectangle([0, 0, w - 1, h - 1], 18, outline=(255, 255, 255, 60), width=2)

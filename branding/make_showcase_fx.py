@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 import make_branding as mb
 import make_fx as fx
+import style
 
 OUT = fx.OUT
 WIDTH = 900
@@ -39,22 +40,19 @@ def tag(text):
 
 
 def badge(frame, text, t, rec=False):
-    """A small label in the top-left corner; a blinking red dot for the time-lapse."""
-    word = tag(text)
-    x, y = 14, 12
+    """A pill label in the top-left corner; a blinking red dot for the time-lapse, a blue one otherwise."""
     if rec:
-        d = ImageDraw.Draw(frame)
-        if int(t * 4) % 2 == 0:
-            d.ellipse([x, y + 6, x + 14, y + 20], (235, 60, 60, 255), outline=(40, 10, 10, 255), width=2)
-        x += 22
-    frame.alpha_composite(word, (x, y))
+        dot = (240, 70, 70, 255) if int(t * 4) % 2 == 0 else (90, 30, 30, 255)
+    else:
+        dot = (110, 210, 255, 255)
+    frame.alpha_composite(style.pill(text, 17, dot=dot), (14, 12))
 
 
 def to_gif(frames, name, ms, quality=78):
     """Saves an animated WebP (much smaller than GIF at full colour and 20 fps)."""
     name = name.replace(".gif", ".webp")
     path = os.path.join(OUT, name)
-    rgb = [f.convert("RGB") for f in frames]
+    rgb = [f if f.mode == "RGBA" else f.convert("RGB") for f in frames]
     rgb[0].save(path, save_all=True, append_images=rgb[1:], duration=ms, loop=0, quality=quality, method=5)
     print(name, len(frames), "frames", os.path.getsize(path) // 1024, "KB")
     return path
@@ -76,7 +74,7 @@ def clip(files, name, label, ms=50, focus=0.5, warm=0.5, zoom=1.0, lift=1.0, rai
         if rain:
             g.alpha_composite(fx.rain_layer(g.width, g.height, 55, i / n, 5, alpha=(25, 55)))
         badge(g, label, i / n * (n * ms / 1000), rec)
-        out.append(g)
+        out.append(style.framed(g, i / n))
     out += [out[-1]] * hold_last
     return to_gif(out, name, ms)
 
@@ -88,7 +86,7 @@ def wipe(before, after, name, label_a="DRY", label_b="SOAKED", focus=0.5, warm=0
         return fx.grade(im, warm=warm, bloom=0.6, vignette=0.5, grain=0.0).convert("RGBA")
     a, b = prep(before), prep(after)
     w, h = a.size
-    ta, tb = tag(label_a), tag(label_b)
+    ta, tb = style.pill(label_a, 17, dot=(200, 170, 120, 255)), style.pill(label_b, 17, dot=(110, 210, 255, 255))
     out = []
     for i in range(frames):
         t = i / frames
@@ -107,7 +105,7 @@ def wipe(before, after, name, label_a="DRY", label_b="SOAKED", focus=0.5, warm=0
         ImageDraw.Draw(f).line([(x, 0), (x, h)], (235, 250, 255, 255), width=2)
         f.alpha_composite(tb, (14, h - tb.height - 12))
         f.alpha_composite(ta, (w - ta.width - 14, h - ta.height - 12))
-        out.append(f)
+        out.append(style.framed(f, t))
     return to_gif(out, name, ms)
 
 
@@ -116,7 +114,7 @@ def main(cap, jump_dir=None):
     j = lambda *p: os.path.join(cap, *p)
 
     # Hero: the tracking shot of feet splashing through the puddle.
-    clip(frames_of(j("feet_walk"), 0, 27), "sc_feet.gif", "SLOW MO", ms=75, focus=0.62, warm=0.85)
+    clip(frames_of(j("feet_walk"), 0, 27), "sc_feet.gif", "STEP IN", ms=50, focus=0.62, warm=0.85)
     clip(frames_of(j("feet_run"), 0, 19), "sc_run.gif", "SPRINT", ms=60, focus=0.62, warm=0.85)
     jd = jump_dir or cap
     jump = frames_of(os.path.join(jd, "jump_close_before"))[-3:] + frames_of(os.path.join(jd, "jump_close")) + \
@@ -144,7 +142,7 @@ def main(cap, jump_dir=None):
                     ("DRIP DRIP DRIP", "drip"), ("SOAKED EDGES", "edges"), ("AFTER DARK", "dark"),
                     ("SNOW & SAND", "snow_sand"), ("SHADERS", "shaders"), ("SETTINGS", "settings"),
                     ("REQUIREMENTS", "requirements")]:
-        fx.header_sweep(text, n)
+        style.header(text, os.path.join(OUT, f"hd_{n}.webp"), size=84)
 
 
 if __name__ == "__main__":

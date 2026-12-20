@@ -14,6 +14,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import make_branding as mb
 import make_fx as fx
+import style
 
 W, H = 1400, 620
 FRAMES = 44
@@ -105,11 +106,12 @@ def main(bg_path):
     a = a * 0.78  # a little darker, so the glowing water pops
     bg = fx.to_img(a)
 
-    glass = (22, 40, 74)
-    t_shell, t_face, t_pad = word_parts("PUDDLES", 25, 7, 11, glass)
-    b_shell, b_face, b_pad = word_parts("& STUFF", 15, 6, 8, (60, 64, 92))
-    gap = 6
-    ty = 36
+    t_lt = style.LiquidText("PUDDLES", 236, level=0.47, seed=1.0, outline=11, depth=16)
+    b_lt = style.LiquidText("& STUFF", 140, level=0.5, seed=2.3, outline=9, depth=10,
+                            water=((185, 245, 255), (60, 140, 235)))
+    t_shell, t_face, b_shell, b_face = t_lt.base, t_lt.face, b_lt.base, b_lt.face
+    gap = -14
+    ty = 14
     tp = ((W - t_shell.width) // 2, ty)
     bp = ((W - b_shell.width) // 2, ty + t_shell.height + gap)
     words_bottom = bp[1] + b_shell.height
@@ -165,14 +167,8 @@ def main(bg_path):
         frame.alpha_composite(shadow)
 
         title = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        for shell, face, pad, cell, p, lvl, cols_, seed in (
-            (t_shell, t_face, t_pad, 25, tp, 0.47, ((140, 232, 255), (24, 92, 210)), 1.0),
-            (b_shell, b_face, b_pad, 15, bp, 0.5, ((170, 240, 255), (40, 120, 225)), 2.3),
-        ):
-            word = shell.copy()
-            word.alpha_composite(water_fill(shell.size, face, pad, cell, t, seed, lvl, cols_))
-            word.alpha_composite(glass_shine(shell.size, face, (t + seed * 0.13) % 1.0))
-            title.alpha_composite(word, p)
+        title.alpha_composite(t_lt.frame(t), tp)
+        title.alpha_composite(b_lt.frame((t + 0.37) % 1.0), bp)
         frame.alpha_composite(title)
 
         # ---- the puddle: mirrored title, rippled
