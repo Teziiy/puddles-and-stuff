@@ -55,7 +55,7 @@ Snowy biomes get the same treatment with snow: patches gather on the ground and 
 
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/h_shaders.gif" alt="Shaders"></p>
 
-Using an **Iris** shader pack? The puddles still reflect, ripple and splash. The water is drawn on top of the pack's finished image, so it mirrors exactly what your shaders render, lighting and all. Without shaders it works just the same.
+Using an **Iris** shader pack? The puddles still reflect, ripple and splash. The water is drawn on top of the pack's finished image, so it mirrors exactly what your shaders render, lighting and all. Without shaders it works just the same. (The pictures on this page were taken with Complementary Reimagined.)
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/cine_night_lanterns_mid0.jpg" alt="Lanterns shining in a puddle at night" width="49%">
