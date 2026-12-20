@@ -45,7 +45,7 @@ def badge(frame, text, t, rec=False):
         dot = (240, 70, 70, 255) if int(t * 4) % 2 == 0 else (90, 30, 30, 255)
     else:
         dot = (110, 210, 255, 255)
-    frame.alpha_composite(style.pill(text, 17, dot=dot), (14, 12))
+    frame.alpha_composite(style.pill(text, 28, dot=dot), (16, 14))
 
 
 def to_gif(frames, name, ms, quality=78):
@@ -86,7 +86,7 @@ def wipe(before, after, name, label_a="DRY", label_b="SOAKED", focus=0.5, warm=0
         return fx.grade(im, warm=warm, bloom=0.6, vignette=0.5, grain=0.0).convert("RGBA")
     a, b = prep(before), prep(after)
     w, h = a.size
-    ta, tb = style.pill(label_a, 17, dot=(200, 170, 120, 255)), style.pill(label_b, 17, dot=(110, 210, 255, 255))
+    ta, tb = style.pill(label_a, 28, dot=(200, 170, 120, 255)), style.pill(label_b, 28, dot=(110, 210, 255, 255))
     out = []
     for i in range(frames):
         t = i / frames
