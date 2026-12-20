@@ -8,7 +8,11 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/Teziiy/puddles-and-stuff/main/branding/fx/sc_feet.webp?v=4" alt="Close-up of feet splashing through a puddle at sunset" width="100%"></p>
 
-<h1 align="center">💧 Every storm leaves its mark 💧</h1>
+<div align="center">
+
+# 💧 Every storm leaves its mark 💧
+
+</div>
 
 <p align="center"><i>Vanilla rain falls, stops, and the world is bone dry a second later.<br>Here, it soaks in.</i></p>
 
