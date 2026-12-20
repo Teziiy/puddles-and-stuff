@@ -46,6 +46,15 @@ final class ShowcaseCapture {
 		cmd("time set 1000");
 		ctx.waitTicks(700);
 
+		if ("snowsand".equals(System.getenv("PUDDLES_SHOWCASE_ONLY"))) {
+			PuddlesConfig.moundChance = 1.0; // slider maximum: every open patch becomes a mound
+			PuddlesConfig.puddleSize = 2.0; // Size slider maximum
+			surfaceShots("snow", net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS, Wetness.Surface.SNOW, 6000);
+			surfaceShots("sand", net.minecraft.world.level.biome.Biomes.SAVANNA, Wetness.Surface.SAND, 11600);
+			CineCam.active = false;
+			fov(80);
+			return;
+		}
 		double[] q = biggestPuddle(vx, vy, vz);
 		if (q == null) {
 			log("No puddle found");
@@ -215,10 +224,14 @@ final class ShowcaseCapture {
 
 	/** Walks (or sprints) straight through the puddle while the lens slides along beside the feet. */
 	private void walkPass(String name, double[] q, double ux, double uz, double px, double pz, boolean sprint) {
+		walkPass(name, q, ux, uz, px, pz, sprint, 0.0);
+	}
+
+	private void walkPass(String name, double[] q, double ux, double uz, double px, double pz, boolean sprint, double lift) {
 		double sx = q[0] - ux * 4.5, sz = q[2] - uz * 4.5;
 		cmd(String.format(Locale.ROOT, "tp @a %.2f %.3f %.2f %.1f 10", sx, q[1] + 0.05, sz, yawOf(ux, uz)));
 		double side = sprint ? 2.2 : 1.7;
-		cam(sx + px * side - ux * 0.6, q[1] + 0.34, sz + pz * side - uz * 0.6, sx + ux * 0.4, q[1] + 0.3, sz + uz * 0.4);
+		cam(sx + px * side - ux * 0.6, q[1] + 0.34 + lift, sz + pz * side - uz * 0.6, sx + ux * 0.4, q[1] + 0.3 + lift, sz + uz * 0.4);
 		ctx.waitTicks(80); // calm water
 		Path d = dir(name);
 		ctx.getInput().holdKey(o -> o.keyUp);
@@ -233,10 +246,141 @@ final class ShowcaseCapture {
 			}
 			double[] at = ctx.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getZ()});
 			// The camera lags a little behind and to the side, low over the water.
-			cam(at[0] + px * side - ux * 0.6, q[1] + 0.34, at[1] + pz * side - uz * 0.6, at[0] + ux * 0.4, q[1] + 0.3, at[1] + uz * 0.4);
+			cam(at[0] + px * side - ux * 0.6, q[1] + 0.34 + lift, at[1] + pz * side - uz * 0.6, at[0] + ux * 0.4, q[1] + 0.3 + lift, at[1] + uz * 0.4);
 			ctx.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%04d", i)).withDestinationDir(d).disableCounterPrefix());
 			ctx.waitTicks(1);
 		}
+	}
+
+	/** Snow or sand: a close-up of a mound, feet wading through it, the trench left behind, and mounds building up. */
+	private void surfaceShots(String name, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome, Wetness.Surface surface, int time) {
+		int[] spot = server.computeOnServer(sv -> {
+			ServerLevel level = sv.overworld();
+			var found = level.findClosestBiome3d(h -> h.is(biome), new BlockPos(0, 64, 0), 6400, 32, 64);
+			BlockPos b = found == null ? BlockPos.ZERO : found.getFirst();
+			return new int[] {b.getX(), height(level, b.getX(), b.getZ()), b.getZ()};
+		});
+		log(name + " spot " + spot[0] + " " + spot[1] + " " + spot[2]);
+		// Level a clearing so the patches have flat open ground to settle on.
+		String groundBlock = "minecraft:grass_block";
+		cmd("fill %d %d %d %d %d %d minecraft:air", spot[0] - 11, spot[1], spot[2] - 11, spot[0] + 11, spot[1] + 14, spot[2] + 11);
+		cmd("fill %d %d %d %d %d %d " + groundBlock, spot[0] - 11, spot[1] - 3, spot[2] - 11, spot[0] + 11, spot[1] - 1, spot[2] + 11);
+		PuddlesConfig.soakSeconds = 10;
+		PuddlesConfig.dryingSeconds = 600;
+		cmd("gamemode spectator @a");
+		cmd("effect give @a minecraft:invisibility infinite 0 true");
+		weather("clear");
+		hover(spot[0], spot[1], spot[2]);
+		ctx.waitTicks(200);
+		clearPlants(spot[0], spot[1], spot[2], 14);
+		cmd("fill %d %d %d %d %d %d minecraft:air replace minecraft:dead_bush", spot[0] - 14, spot[1] - 1, spot[2] - 14, spot[0] + 14, spot[1] + 2, spot[2] + 14);
+		cmd("time set " + time);
+		cmd("weather rain");
+		ctx.waitTicks(700);
+		double[] q = bestPatch(spot[0], spot[2], surface, spot[1]);
+		if (q == null) {
+			log("No " + name + " patch");
+			return;
+		}
+		log(name + " patch " + q[0] + " " + q[1] + " " + q[2] + " size " + q[3]);
+		double[] dir = openDirection(q);
+		double ux = dir[0], uz = dir[1], px = -uz, pz = ux;
+
+		// The close-ups under a clear sky: the mounds stay put once the weather stops.
+		weather("clear");
+		ctx.waitTicks(40);
+
+		// Low over the mound.
+		fov(34);
+		cam(q[0] - ux * 1.7 + px * 0.3, q[1] + 0.5, q[2] - uz * 1.7 + pz * 0.3, q[0] + ux * 0.6, q[1] + 0.12, q[2] + uz * 0.6);
+		ctx.waitTicks(20);
+		frames(name + "_macro", 60, 1);
+
+		// Wading through it.
+		cmd("effect clear @a");
+		cmd("effect give @a minecraft:resistance infinite 4 true");
+		cmd("gamemode survival @a");
+		ctx.waitTicks(20);
+		fov(40);
+		walkPass(name + "_walk", q, ux, uz, px, pz, false, 0.12);
+		walkPass(name + "_run", q, -ux, -uz, px, pz, true, 0.12);
+
+		// The trench left behind, seen from the end of the path.
+		cmd("gamemode spectator @a");
+		cmd("effect give @a minecraft:invisibility infinite 0 true");
+		hover(q[0], q[1], q[2]);
+		fov(50);
+		cam(q[0] - ux * 3.0 + px * 0.5, q[1] + 1.2, q[2] - uz * 3.0 + pz * 0.5, q[0] + ux * 1.5, q[1], q[2] + uz * 1.5);
+		ctx.waitTicks(10);
+		shot(name + "_tracks");
+
+		// Clear it all away, then watch the mounds build up again.
+		double[] fc = {q[0] - ux * 4.5 + px * 1.5, q[1] + 2.6, q[2] - uz * 4.5 + pz * 1.5};
+		PuddlesConfig.dryingSeconds = 3;
+		cmd("weather clear");
+		ctx.waitFor(mc -> Wetness.get() <= 0.0F, 2400);
+		ctx.waitTicks(160);
+		PuddlesConfig.dryingSeconds = 600;
+		PuddlesConfig.soakSeconds = 35;
+		fov(55);
+		cam(fc[0], fc[1], fc[2], q[0], q[1], q[2]);
+		ctx.waitTicks(20);
+		shot(name + "_dry");
+		cmd("weather rain");
+		Path tl = dir(name + "_forming");
+		for (int i = 0; i < 160; i++) {
+			ctx.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%04d", i)).withDestinationDir(tl).disableCounterPrefix());
+			ctx.waitTicks(9);
+		}
+		shot(name + "_wet");
+		PuddlesConfig.soakSeconds = 10;
+	}
+
+	private double[] bestPatch(double x, double z, Wetness.Surface surface, int y) {
+		List<double[]> all = new ArrayList<>(ctx.computeOnClient(mc -> PuddleManager.biggestPuddles(x, z, 9, surface, 20)));
+		all.removeIf(p -> Math.abs(p[1] - y) > 0.5);
+		double[] best = null;
+		for (double[] p : all) {
+			int around = 0;
+			for (int i = 0; i < 8; i++) {
+				double a = i * Math.PI / 4;
+				if (Math.abs(ground(p[0] + Math.cos(a) * 4.5, p[2] + Math.sin(a) * 4.5) - p[1]) <= 1.0) {
+					around++;
+				}
+			}
+			if (around >= 6 && (best == null || p[3] > best[3])) {
+				best = p;
+			}
+		}
+		return best != null ? best : (all.isEmpty() ? null : all.get(0));
+	}
+
+	/** Level ground near (x, z): a 13x13 square all at one height with no water on it. */
+	private static int[] flatAny(ServerLevel level, int x0, int z0, boolean sand) {
+		for (int r = 0; r <= 240; r += 3) {
+			for (int dx = -r; dx <= r; dx += 3) {
+				for (int dz = -r; dz <= r; dz += 3) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+						continue;
+					}
+					int x = x0 + dx, z = z0 + dz;
+					int h = height(level, x, z);
+					boolean ok = true;
+					for (int ax = -6; ax <= 6 && ok; ax++) {
+						for (int az = -6; az <= 6 && ok; az++) {
+							BlockPos top = new BlockPos(x + ax, height(level, x + ax, z + az) - 1, z + az);
+							ok = height(level, x + ax, z + az) == h && level.getFluidState(top).isEmpty()
+								&& (sand ? level.getBlockState(top).is(Blocks.SAND)
+									: level.getBlockState(top).is(Blocks.GRASS_BLOCK) || level.getBlockState(top).is(Blocks.SNOW_BLOCK));
+						}
+					}
+					if (ok) {
+						return new int[] {x, h, z};
+					}
+				}
+			}
+		}
+		return new int[] {x0, height(level, x0, z0), z0};
 	}
 
 	private void buildSetPiece(int cx, int g, int cz) {

@@ -147,3 +147,17 @@ def main(cap, jump_dir=None):
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+
+
+def snow_sand(cap):
+    """Clips for the snow & sand section (from ShowcaseCapture's PUDDLES_SHOWCASE_ONLY=snowsand run)."""
+    j = lambda *p: os.path.join(cap, *p)
+    for m, warm in (("snow", 0.15), ("sand", 0.85)):
+        label = m.upper()
+        clip(frames_of(j(f"{m}_walk"), 0, 30), f"sc_{m}_walk.gif", f"{label} - WADE IN", ms=50, focus=0.62, warm=warm)
+        clip(frames_of(j(f"{m}_run"), 0, 22), f"sc_{m}_run.gif", f"{label} - SPRINT", ms=55, focus=0.62, warm=warm)
+        clip(frames_of(j(f"{m}_macro"), 0, 60), f"sc_{m}_macro.gif", label, ms=50, focus=0.65, warm=warm)
+        im = cine_crop(Image.open(j(f"{m}_tracks.png")).convert("RGB"), 0.6).resize((WIDTH, int(WIDTH / ASPECT)), Image.LANCZOS)
+        im = fx.grade(im, warm=warm, bloom=0.6, vignette=0.5, grain=0.0).convert("RGBA")
+        badge(im, f"{label} - TRACKS", 0)
+        style.framed(im, 0.3).save(os.path.join(OUT, f"sc_{m}_tracks.webp"), quality=86)

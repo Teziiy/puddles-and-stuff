@@ -253,3 +253,103 @@ def framed(img, t, radius=22, border=4, margin=14):
     hd.rounded_rectangle([margin, margin, margin + w - 1, margin + h - 1], radius=radius, outline=(255, 255, 255, 60), width=2)
     out.alpha_composite(hl)
     return out
+
+
+SNOW = {"top": (255, 255, 255), "bottom": (196, 222, 246), "fall": (255, 255, 255), "glass": (26, 40, 70)}
+SAND = {"top": (252, 222, 150), "bottom": (200, 138, 66), "fall": (240, 205, 140), "glass": (54, 36, 22)}
+
+
+def material_fill(lt, t, mat, seed, xmask=None):
+    """A heap of snow or sand inside the glass letters: lumpy surface, grain, glints, and flakes or
+    grains falling through the empty glass above it."""
+    w, h = lt.size
+    top, bottom = lt.top, lt.bottom
+    span = bottom - top
+    rnd = np.random.default_rng(int(seed * 100))
+    xs = np.arange(w, dtype=np.float32)
+    line = (top + span * 0.42
+            + span * 0.06 * np.sin(xs / (span * 0.33) + seed)
+            + span * 0.03 * np.sin(xs / (span * 0.12) + seed * 3)
+            + span * 0.015 * math.sin(2 * math.pi * t) * np.sin(xs / (span * 0.5)))
+    yy = np.arange(h, dtype=np.float32)[:, None]
+    depth = np.clip((yy - line[None, :]) / np.maximum(1, bottom - line[None, :]), 0, 1)
+    c0, c1 = np.array(mat["top"], np.float32), np.array(mat["bottom"], np.float32)
+    rgb = c0 * (1 - depth[..., None]) + c1 * depth[..., None]
+    grain = rnd.normal(0, 9 if mat is SAND else 4, (h, w, 1)).astype(np.float32)
+    rgb = rgb + grain
+    if mat is SAND:
+        # wind ripples across the dune
+        rip = np.sin((xs[None, :] * 0.35 + yy * 1.1) / (span * 0.05))
+        rgb = rgb - ((np.clip(rip, 0.7, 1) - 0.7) * 50)[..., None]
+    # crisp lit rim on the surface
+    rim = np.clip(1 - np.abs(yy - line[None, :] - 1.5) / 2.5, 0, 1)
+    rgb = rgb * (1 - rim[..., None] * 0.6) + 255 * rim[..., None] * 0.6
+    alpha = (yy >= line[None, :]).astype(np.float32) * 255
+    img = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha]).astype(np.uint8), "RGBA")
+    d = ImageDraw.Draw(img)
+    r2 = random.Random(int(seed * 77))
+    # falling flakes / grains in the empty glass
+    for _ in range(int(w / max(6, span * 0.18))):
+        fx0, ph, sp = r2.uniform(0, w), r2.random(), r2.choice((1, 2))
+        y = top + ((ph + t * sp) % 1.0) * span
+        x = fx0 + (math.sin((t * sp + ph) * 2 * math.pi) * span * 0.05 if mat is SNOW else 0)
+        xi = int(min(w - 1, max(0, x)))
+        if y > line[xi] - 1:
+            continue
+        r = r2.uniform(1.2, max(1.6, span * 0.035)) if mat is SNOW else r2.uniform(0.8, 1.4)
+        d.ellipse([x - r, y - r, x + r, y + r], mat["fall"] + (240,))
+    # twinkling glints on the heap
+    for _ in range(int(w / max(10, span * 0.45))):
+        gx, ph = r2.uniform(0, w), r2.random()
+        gxi = int(min(w - 1, max(0, gx)))
+        gy = line[gxi] + r2.uniform(2, span * 0.35)
+        k = max(0.0, math.sin((t * 2 + ph) * 2 * math.pi))
+        if k > 0.3:
+            rr = 1 + k * max(2, span * 0.05)
+            d.line([(gx - rr, gy), (gx + rr, gy)], (255, 255, 255, int(255 * k)), width=1)
+            d.line([(gx, gy - rr), (gx, gy + rr)], (255, 255, 255, int(255 * k)), width=1)
+    m = lt.face if xmask is None else ImageChops.multiply(lt.face, xmask)
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), m))
+    return img
+
+
+def material_header(path, frames=24, ms=90, size=84, width=900):
+    """SNOW & SAND: the first word filled with snow, the last with sand, the ampersand split down the middle."""
+    parts = [("SNOW", SNOW), ("&", None), ("SAND", SAND)]
+    lts = []
+    for text, mat in parts:
+        glass = mat["glass"] if mat else (40, 38, 46)
+        lts.append(LiquidText(text, size, seed=len(text), glow=14, glass=glass,
+                              water=((200, 200, 200), (90, 110, 150) if mat is SNOW or mat is None else (150, 100, 50))))
+    gap = -10
+    total = sum(l.size[0] for l in lts) + gap * 2
+    H = max(l.size[1] for l in lts) + 26
+    amp = lts[1]
+    half = Image.new("L", amp.size, 0)
+    ImageDraw.Draw(half).polygon([(0, 0), (amp.size[0] * 0.62, 0), (amp.size[0] * 0.38, amp.size[1]), (0, amp.size[1])], 255)
+    other = ImageChops.invert(half)
+    glows = [grow(l.face, 6).filter(ImageFilter.GaussianBlur(14)) for l in lts]
+    glow_cols = [(200, 230, 255), (230, 220, 200), (255, 190, 110)]
+    out = []
+    for i in range(frames):
+        t = i / frames
+        img = Image.new("RGBA", (width, H), (0, 0, 0, 0))
+        img.alpha_composite(ripple_divider(width, 40, t, color=(220, 200, 170)), (0, H - 30))
+        x = (width - total) // 2
+        for k, (l, (text, mat)) in enumerate(zip(lts, parts)):
+            pulse = 0.45 + 0.12 * math.sin(2 * math.pi * t + k)
+            img.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", l.size, glow_cols[k]).split(), glows[k].point(lambda v: int(v * pulse)))), (x, 0))
+            word = l.base.copy()
+            if mat is None:
+                word.alpha_composite(material_fill(l, t, SNOW, 5, half))
+                word.alpha_composite(material_fill(l, t, SAND, 6, other))
+            else:
+                word.alpha_composite(material_fill(l, t, mat, k + 1))
+            word.alpha_composite(l.gloss)
+            word.alpha_composite(l.shade)
+            word.alpha_composite(l.rim)
+            word.alpha_composite(l.sweep(t))
+            img.alpha_composite(word, (x, 0))
+            x += l.size[0] + gap
+        out.append(img)
+    return save_webp(out, path, ms, quality=80)
